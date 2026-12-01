@@ -4,13 +4,16 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Al-Rifai Tours | الموقع الشخصي</title>
-    <link rel="icon" href="data:,">
 
+    <!-- خطوط جوجل العربية (Cairo & Tajawal) -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;600;700;800&family=Tajawal:wght@400;500;700&display=swap" rel="stylesheet">
+
+    <!-- مكتبة Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
 
+    <!-- متغيرات الألوان وتنسيقات وضع التعديل -->
     <style id="custom-theme-styles">
         :root {
             --primary-color: #d97706;
@@ -28,18 +31,19 @@
         .text-brand { color: var(--primary-color) !important; }
         .border-brand { border-color: var(--primary-color) !important; }
 
-        body.admin-authenticated.edit-mode-active [data-editable="true"] {
+        .edit-mode-active [data-editable="true"] {
             outline: 2px dashed var(--primary-color);
             outline-offset: 4px;
             border-radius: 6px;
             cursor: text;
             transition: all 0.2s ease;
         }
-        body.admin-authenticated.edit-mode-active [data-editable="true"]:focus {
+        .edit-mode-active [data-editable="true"]:focus {
             outline: 2px solid var(--primary-color);
             background-color: var(--primary-light);
         }
 
+        /* إخفاء أدوات التعديل عن جميع الزوار افتراضياً */
         .edit-only,
         .edit-only-block,
         #toggle-edit-btn,
@@ -47,14 +51,15 @@
             display: none !important;
         }
 
-        body.admin-authenticated #toggle-edit-btn {
-            display: inline-flex !important;
-        }
+        /* إظهار الأدوات فقط عندما يكون المدير قد سجّل دخوله وفعل وضع التعديل */
         body.admin-authenticated.edit-mode-active .edit-only {
             display: inline-flex !important;
         }
         body.admin-authenticated.edit-mode-active .edit-only-block {
             display: block !important;
+        }
+        body.admin-authenticated #toggle-edit-btn {
+            display: flex !important;
         }
         body.admin-authenticated.edit-mode-active #live-edit-panel {
             display: block !important;
@@ -76,33 +81,832 @@
 </head>
 <body class="bg-slate-50 text-slate-800 dark:bg-slate-950 dark:text-slate-100 transition-colors duration-300 antialiased">
 
-    <!-- 1. الشريط العلوي -->
+    <!-- 1. الشريط العلوي (Navbar) -->
     <header class="sticky top-0 z-40 backdrop-blur-lg bg-white/80 dark:bg-slate-900/80 border-b border-slate-200/80 dark:border-slate-800/80">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             <div class="flex justify-between items-center h-20">
-                <div id="admin-secret-trigger" class="flex items-center gap-3 group cursor-pointer select-none" title="Al-Rifai Tours">
+
+                <!-- الشعار والاسم (اضغط 5 مرات لفتح نافذة دخول المدير) -->
+                <a id="admin-secret-trigger" href="#home" class="flex items-center gap-3 group" title="Al-Rifai Tours">
                     <div class="w-10 h-10 rounded-xl bg-brand text-white flex items-center justify-center font-extrabold text-xl shadow-md transition-transform group-hover:scale-105">
                         <span data-editable="true" id="brand-letter">أ</span>
                     </div>
                     <span data-editable="true" id="brand-name" class="text-xl sm:text-2xl font-extrabold text-slate-900 dark:text-white">Al-Rifai Tours</span>
-                </div>
+                </a>
 
+                <!-- روابط التنقل -->
                 <nav class="hidden md:flex items-center gap-7 font-semibold text-slate-600 dark:text-slate-300">
                     <a href="#home" class="hover:text-brand transition-colors">الرئيسية</a>
                     <a href="#about" class="hover:text-brand transition-colors">عني</a>
-                    <a href="#skills" class="hover:text-brand transition-colors">خدماتنا</a>
-                    <a href="#projects" class="hover:text-brand transition-colors">أعمالنا</a>
-                    <a href="#contact" class="hover:text-brand transition-colors">تواصل معنا</a>
+                    <a href="#skills" class="hover:text-brand transition-colors">مهاراتي</a>
+                    <a href="#projects" class="hover:text-brand transition-colors">أعمالي</a>
+                    <a href="#contact" class="hover:text-brand transition-colors">تواصل معي</a>
                 </nav>
 
+                <!-- أزرار التحكم -->
                 <div class="flex items-center gap-2 sm:gap-3">
-                    <button id="toggle-edit-btn" type="button" class="items-center gap-2 px-3.5 py-2.5 rounded-xl bg-brand text-white font-bold text-sm shadow-md hover:opacity-95 transition-all">
+                    <!-- زر التعديل (يظهر للمدير فقط بعد إدخال كلمة السر) -->
+                    <button id="toggle-edit-btn" type="button" class="flex items-center gap-2 px-3.5 py-2.5 rounded-xl bg-brand text-white font-bold text-sm shadow-md hover:opacity-95 transition-all">
                         <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"></path>
                         </svg>
                         <span id="edit-btn-text">تعديل الموقع</span>
                     </button>
 
+                    <!-- زر الوضع الليلي / النهاري -->
                     <button id="theme-toggle" type="button" aria-label="تبديل المظهر" class="p-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 hover:bg-slate-200 dark:hover:bg-slate-700 transition-colors">
                         <svg class="w-5 h-5 hidden dark:block text-amber-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z"></path>
+                        </svg>
+                        <svg class="w-5 h-5 block dark:hidden" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"></path>
+                        </svg>
+                    </button>
+
+                    <!-- زر القائمة للموبايل -->
+                    <button id="mobile-menu-btn" type="button" class="md:hidden p-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"></path>
+                        </svg>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- قائمة الموبايل -->
+        <div id="mobile-menu" class="hidden md:hidden bg-white dark:bg-slate-900 border-b border-slate-200 dark:border-slate-800 px-4 py-4 space-y-2">
+            <a href="#home" class="block px-4 py-2.5 rounded-xl font-semibold hover:bg-slate-100 dark:hover:bg-slate-800">الرئيسية</a>
+            <a href="#about" class="block px-4 py-2.5 rounded-xl font-semibold hover:bg-slate-100 dark:hover:bg-slate-800">عني</a>
+            <a href="#skills" class="block px-4 py-2.5 rounded-xl font-semibold hover:bg-slate-100 dark:hover:bg-slate-800">مهاراتي</a>
+            <a href="#projects" class="block px-4 py-2.5 rounded-xl font-semibold hover:bg-slate-100 dark:hover:bg-slate-800">أعمالي</a>
+            <a href="#contact" class="block px-4 py-2.5 rounded-xl font-semibold text-brand bg-brand-soft">تواصل معي</a>
+        </div>
+    </header>
+
+    <!-- المحتوى الرئيسي -->
+    <main id="editable-site-content">
+
+        <!-- 2. القسم الرئيسي (Hero Section) -->
+        <section id="home" class="relative overflow-hidden py-16 sm:py-24 lg:py-32">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
+
+                    <div class="lg:col-span-7 text-center lg:text-right space-y-6">
+                        <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-brand-soft text-brand text-sm font-bold">
+                            <span class="w-2 h-2 rounded-full bg-brand animate-pulse"></span>
+                            <span data-editable="true" id="hero-badge">الرفاعي تورز للسياحة الداخلية و الخارجية و الدينية</span>
+                        </div>
+
+                        <h1 class="text-4xl sm:text-5xl lg:text-6xl font-extrabold text-slate-900 dark:text-white leading-tight">
+                            مرحباً، أنا <span data-editable="true" id="hero-name" class="text-brand">محمد حلمي</span>
+                        </h1>
+
+                        <h2 data-editable="true" id="hero-title" class="text-xl sm:text-2xl font-bold text-slate-600 dark:text-slate-300">رائيس مجلس إدارة شركة الرفاعي تورز</h2>
+
+                        <p data-editable="true" id="hero-bio" class="text-base sm:text-lg text-slate-600 dark:text-slate-400 max-w-2xl mx-auto lg:mx-0 leading-relaxed">« فريق عمل الرفاعي تورز لتقديم حلول سفر متكاملة وبرامج سياحية مدروسة للسياحة الداخلية والخارجية والدينية، تجمع بين التنظيم الدقيق، والراحة، والمصداقية لعملائنا</p>
+
+                        <div class="flex flex-col sm:flex-row items-center justify-center lg:justify-start gap-4 pt-2">
+                            <a href="#projects" class="w-full sm:w-auto px-8 py-4 rounded-2xl bg-brand text-white font-bold text-base shadow-lg hover:-translate-y-0.5 transition-all text-center">
+                                <span data-editable="true">تصفح أعمالي</span>
+                            </a>
+                            <a href="#contact" class="w-full sm:w-auto px-8 py-4 rounded-2xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-800 dark:text-white font-bold text-base hover:bg-slate-100 dark:hover:bg-slate-700 transition-all text-center">
+                                <span data-editable="true">تواصل معي</span>
+                            </a>
+                        </div>
+
+                        <div class="flex items-center justify-center lg:justify-start gap-4 pt-4">
+                            <a id="social-github" href="https://github.com" target="_blank" aria-label="GitHub" class="p-3 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-slate-600 dark:text-slate-300 hover:text-brand hover:border-brand transition-all" rel="noopener noreferrer">
+                                <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24"><path d="M12 0C5.37 0 0 5.37 0 12c0 5.31 3.435 9.795 8.205 11.385.6.105.825-.255.825-.57 0-.285-.015-1.23-.015-2.235-3.015.555-3.795-.735-4.035-1.41-.135-.345-.72-1.41-1.23-1.695-.42-.225-1.02-.78-.015-.795.945-.015 1.62.87 1.845 1.23 1.08 1.815 2.805 1.305 3.495.99.105-.78.42-1.305.765-1.605-2.67-.3-5.46-1.335-5.46-5.925 0-1.305.465-2.385 1.23-3.225-.12-.3-.54-1.53.12-3.18 0 0 1.005-.315 3.3 1.23.96-.27 1.98-.405 3-.405s2.04.135 3 .405c2.295-1.56 3.3-1.23 3.3-1.23.66 1.65.24 2.88.12 3.18.765.84 1.23 1.905 1.23 3.225 0 4.605-2.805 5.625-5.475 5.925.435.375.81 1.095.81 2.22 0 1.605-.015 2.895-.015 3.3 0 .315.225.69.825.57A12.02 12.02 0 0024 12c0-6.63-5.37-12-12-12z"></path></svg>
+                            </a>
+                            <a id="social-linkedin" href="https://linkedin.com" target="_blank" aria-label="LinkedIn" class="p-3 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-slate-600 dark:text-slate-300 hover:text-brand hover:border-brand transition-all" rel="noopener noreferrer">
+                                <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24"><path d="M19 0h-14c-2.761 0-5 2.239-5 5v14c0 2.761 2.239 5 5 5h14c2.762 0 5-2.239 5-5v-14c0-2.761-2.238-5-5-5zm-11 19h-3v-11h3v11zm-1.5-12.268c-.966 0-1.75-.79-1.75-1.764s.784-1.764 1.75-1.764 1.75.79 1.75 1.764-.783 1.764-1.75 1.764zm13.5 12.268h-3v-5.604c0-3.368-4-3.113-4 0v5.604h-3v-11h3v1.765c1.396-2.586 7-2.777 7 2.476v6.759z"></path></svg>
+                            </a>
+                            <a id="social-twitter" href="https://twitter.com" target="_blank" aria-label="Twitter / X" class="p-3 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-slate-600 dark:text-slate-300 hover:text-brand hover:border-brand transition-all" rel="noopener noreferrer">
+                                <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"></path></svg>
+                            </a>
+                        </div>
+                    </div>
+
+                    <div class="lg:col-span-5 flex justify-center">
+                        <div class="relative group">
+                            <div class="absolute -inset-2 rounded-3xl bg-brand opacity-20 blur-xl group-hover:opacity-30 transition-opacity"></div>
+                            <div class="relative w-72 h-72 sm:w-80 sm:h-80 lg:w-96 lg:h-96 rounded-3xl overflow-hidden border-4 border-white dark:border-slate-800 shadow-2xl bg-slate-200 dark:bg-slate-800">
+                                <img id="profile-image" src="https://placehold.co/600x600/1e293b/ffffff?text=صورتك+الشخصية" onerror="this.src='https://placehold.co/600x600/1e293b/ffffff?text=صورتك+الشخصية'" alt="الصورة الشخصية" class="w-full h-full object-cover">
+                            </div>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+        </section>
+
+        <!-- 3. قسم عني والإحصائيات -->
+        <section id="about" class="py-20 bg-white dark:bg-slate-900/50 border-y border-slate-200/70 dark:border-slate-800/70">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
+                    <div class="lg:col-span-7 space-y-6">
+                        <span class="text-brand font-bold text-sm">تعرف علي أكثر</span>
+                        <h2 data-editable="true" class="text-3xl sm:text-4xl font-extrabold text-slate-900 dark:text-white">ريادة في صناعة السفر وتنظيم الرحلات السياحية والدينية المتكاملة</h2>
+                        <p data-editable="true" class="text-slate-600 dark:text-slate-400 text-lg leading-relaxed">انطلقت رحلتي في قطاع السياحة والسفر برؤية واضحة تهدف إلى تقديم تجربة سفر استثنائية لعملائنا، أسستُ من خلالها شركة الرفاعي تورز لتكون علامة موثوقة في تنظيم الرحلات الداخلية، والسياحة الخارجية، وبرامج الحج والعمرة. نحرص دائماً على الدقة في التنظيم والاهتمام بأدق التفاصيل لراحة المسافر منذ لحظة الحجز وحتى العودة.</p>
+                        <p data-editable="true" class="text-slate-600 dark:text-slate-400 text-base leading-relaxed">نؤمن في الرفاعي تورز بأن السفر ليس مجرد انتقال من مكان لآخر، بل هو تجربة متكاملة تصنع ذكريات لا تُنسى، لذا نواكب باستمرار أحدث معايير الضيافة والنقل لتقديم برامج تناسب تطلعات الأفراد والعائلات بأعلى جودة وأفضل قيمة.</p>
+                    </div>
+
+                    <div class="lg:col-span-5 grid grid-cols-2 gap-4 sm:gap-6">
+                        <div class="p-6 rounded-3xl bg-slate-50 dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 text-center space-y-2">
+                            <div data-editable="true" class="text-3xl sm:text-4xl font-extrabold text-brand">+5</div>
+                            <div data-editable="true" class="text-sm font-bold text-slate-600 dark:text-slate-300">سنوات الخبرة</div>
+                        </div>
+                        <div class="p-6 rounded-3xl bg-slate-50 dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 text-center space-y-2">
+                            <div data-editable="true" class="text-3xl sm:text-4xl font-extrabold text-brand">+500</div>
+                            <div data-editable="true" class="text-sm font-bold text-slate-600 dark:text-slate-300">برنامج سياحي</div>
+                        </div>
+                        <div class="p-6 rounded-3xl bg-slate-50 dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 text-center space-y-2">
+                            <div data-editable="true" class="text-3xl sm:text-4xl font-extrabold text-brand">+5000</div>
+                            <div data-editable="true" class="text-sm font-bold text-slate-600 dark:text-slate-300">عميل سعيد</div>
+                        </div>
+                        <div class="p-6 rounded-3xl bg-slate-50 dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 text-center space-y-2">
+                            <div data-editable="true" class="text-3xl sm:text-4xl font-extrabold text-brand">100%</div>
+                            <div data-editable="true" class="text-sm font-bold text-slate-600 dark:text-slate-300">التزام بالجودة</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 4. قسم مهاراتي وخدماتي -->
+        <section id="skills" class="py-20">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                <div class="flex flex-col sm:flex-row justify-between items-center mb-14 gap-4">
+                    <div class="text-center sm:text-right space-y-2">
+                        <span class="text-brand font-bold text-sm">خبراتي</span>
+                        <h2 data-editable="true" class="text-3xl sm:text-4xl font-extrabold text-slate-900 dark:text-white">خدماتنا</h2>
+                    </div>
+                    <button type="button" onclick="openModal('skill-modal')" class="edit-only items-center gap-2 px-5 py-3 rounded-xl bg-brand text-white font-bold text-sm shadow-md">
+                        <span>+ إضافة مهارة جديدة</span>
+                    </button>
+                </div>
+
+                <div id="skills-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+                    <div class="skill-card relative p-7 rounded-3xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 shadow-sm hover:shadow-lg transition-all">
+                        <button type="button" onclick="removeItem(this)" class="edit-only absolute top-4 left-4 w-8 h-8 rounded-lg bg-rose-500 text-white items-center justify-center text-sm font-bold" title="حذف">✕</button>
+                        <div class="w-12 h-12 rounded-2xl bg-brand-soft text-brand flex items-center justify-center font-extrabold text-xl mb-5">💻</div>
+                        <h3 data-editable="true" class="text-xl font-bold text-slate-900 dark:text-white mb-2">السياحة الدينية (الحج والعمرة)</h3>
+                        <p data-editable="true" class="text-slate-600 dark:text-slate-400 text-sm leading-relaxed">تنظيم برامج حج وعمرة متكاملة بأرقى الفنادق القريبة من الحرمين الشريفين، مع توفير انتقالات مريحة وإشراف ديني وإداري على مدار الساعة لضمان راحة ضيوف الرحمن</p>
+                    </div>
+
+                    <div class="skill-card relative p-7 rounded-3xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 shadow-sm hover:shadow-lg transition-all">
+                        <button type="button" onclick="removeItem(this)" class="edit-only absolute top-4 left-4 w-8 h-8 rounded-lg bg-rose-500 text-white items-center justify-center text-sm font-bold" title="حذف">✕</button>
+                        <div class="w-12 h-12 rounded-2xl bg-brand-soft text-brand flex items-center justify-center font-extrabold text-xl mb-5">🎨</div>
+                        <h3 data-editable="true" class="text-xl font-bold text-slate-900 dark:text-white mb-2">السياحة الداخلية والمنتجعات</h3>
+                        <p data-editable="true" class="text-slate-600 dark:text-slate-400 text-sm leading-relaxed">باقات سياحية مميزة لأجمل الوجهات الساحلية والأثرية في مصر (شرم الشيخ، الغردقة، دهب، الأقصر وأسوان) تشمل الإقامة الفندقية الفاخرة، الانتقالات، والرحلات الترفيهية</p>
+                    </div>
+
+                    <div class="skill-card relative p-7 rounded-3xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 shadow-sm hover:shadow-lg transition-all">
+                        <button type="button" onclick="removeItem(this)" class="edit-only absolute top-4 left-4 w-8 h-8 rounded-lg bg-rose-500 text-white items-center justify-center text-sm font-bold" title="حذف">✕</button>
+                        <div class="w-12 h-12 rounded-2xl bg-brand-soft text-brand flex items-center justify-center font-extrabold text-xl mb-5">🚀</div>
+                        <h3 data-editable="true" class="text-xl font-bold text-slate-900 dark:text-white mb-2">النقل الجامعي والرحلات الطلابية</h3>
+                        <p data-editable="true" class="text-slate-600 dark:text-slate-400 text-sm leading-relaxed">توفير خطوط نقل يومية منتظمة ومريحة لطلاب الجامعات بسيارات حديثة ومكيفة وسائقين محترفين، مع الالتزام التام بالمواعيد لضمان رحلة يومية آمنة وميسرة من وإلى الجامعة</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 5. قسم معرض أعمالي -->
+        <section id="projects" class="py-20 bg-white dark:bg-slate-900/50 border-y border-slate-200/70 dark:border-slate-800/70">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                <div class="flex flex-col sm:flex-row justify-between items-center mb-14 gap-4">
+                    <div class="text-center sm:text-right space-y-2">
+                        <span class="text-brand font-bold text-sm">معرض الأعمال</span>
+                        <h2 data-editable="true" class="text-3xl sm:text-4xl font-extrabold text-slate-900 dark:text-white">أحدث مشاريعي</h2>
+                    </div>
+                    <button type="button" onclick="openModal('project-modal')" class="edit-only items-center gap-2 px-5 py-3 rounded-xl bg-brand text-white font-bold text-sm shadow-md">
+                        <span>+ إضافة مشروع جديد</span>
+                    </button>
+                </div>
+
+                <div id="projects-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+                    <article class="project-card relative group rounded-3xl overflow-hidden bg-slate-50 dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 shadow-sm hover:shadow-xl transition-all flex flex-col">
+                        <button type="button" onclick="removeItem(this)" class="edit-only absolute top-3 left-3 z-10 w-8 h-8 rounded-lg bg-rose-500 text-white items-center justify-center text-sm font-bold shadow" title="حذف المشروع">✕</button>
+                        <div class="h-52 overflow-hidden bg-slate-200 dark:bg-slate-800">
+                            <img src="https://optim.tildacdn.net/tild3932-3637-4362-b638-663138646533/-/format/webp/masjid3.png.webp" onerror="this.src='https://placehold.co/600x400/1e293b/ffffff?text=صورة+المشروع'" alt="رحلات العمرة المميزة (المستوى الأول)" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500">
+                        </div>
+                        <div class="p-6 flex-1 flex flex-col justify-between space-y-4">
+                            <div>
+                                <span data-editable="true" class="inline-block px-3 py-1 rounded-full bg-brand-soft text-brand text-xs font-bold mb-3">السياحة الدينية</span>
+                                <h3 data-editable="true" class="text-xl font-bold text-slate-900 dark:text-white mb-2">رحلات العمرة المميزة (المستوى الأول)</h3>
+                                <p data-editable="true" class="text-slate-600 dark:text-slate-400 text-sm leading-relaxed">برامج عمرة متكاملة تشمل الإقامة في فنادق 5 نجوم مطلة على الحرم، وتذاكر الطيران المباشر، والانتقالات بأحدث الحافلات المكيفة مع مرافقة مشرفين متخصصين طوال الرحلة.</p>
+                            </div>
+                            <a href="#contact" target="_self" class="inline-flex items-center gap-2 text-brand font-bold text-sm hover:underline pt-2">
+                                <span data-editable="true">معاينة التفاصيل</span>
+                                <span>←</span>
+                            </a>
+                        </div>
+                    </article>
+
+                    <article class="project-card relative group rounded-3xl overflow-hidden bg-slate-50 dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 shadow-sm hover:shadow-xl transition-all flex flex-col">
+                        <button type="button" onclick="removeItem(this)" class="edit-only absolute top-3 left-3 z-10 w-8 h-8 rounded-lg bg-rose-500 text-white items-center justify-center text-sm font-bold shadow" title="حذف المشروع">✕</button>
+                        <div class="h-52 overflow-hidden bg-slate-200 dark:bg-slate-800">
+                            <img src="https://redseahotels.com/wp-content/uploads/2023/02/Sharm-El-Sheikh-is-a-holiday-region-with-the-all-inclusive-resorts-by-red-sea-hotels.jpg" onerror="this.src='https://placehold.co/600x400/1e293b/ffffff?text=صورة+المشروع'" alt="رحلات شرم الشيخ والغردقة الصيفية" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500">
+                        </div>
+                        <div class="p-6 flex-1 flex flex-col justify-between space-y-4">
+                            <div>
+                                <span data-editable="true" class="inline-block px-3 py-1 rounded-full bg-brand-soft text-brand text-xs font-bold mb-3">السياحة الداخلية</span>
+                                <h3 data-editable="true" class="text-xl font-bold text-slate-900 dark:text-white mb-2">رحلات شرم الشيخ والغردقة الصيفية</h3>
+                                <p data-editable="true" class="text-slate-600 dark:text-slate-400 text-sm leading-relaxed">عروض حصرية للعائلات والأفراد في أرقى المنتجعات السياحية شامل الإقامة الكاملة (إفطار، غداء، عشاء، ومشروبات) والانتقالات والرحلات البحرية الممتعة.</p>
+                            </div>
+                            <a href="#contact" target="_self" class="inline-flex items-center gap-2 text-brand font-bold text-sm hover:underline pt-2">
+                                <span data-editable="true">معاينة التفاصيل</span>
+                                <span>←</span>
+                            </a>
+                        </div>
+                    </article>
+
+                    <article class="project-card relative group rounded-3xl overflow-hidden bg-slate-50 dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 shadow-sm hover:shadow-xl transition-all flex flex-col">
+                        <button type="button" onclick="removeItem(this)" class="edit-only absolute top-3 left-3 z-10 w-8 h-8 rounded-lg bg-rose-500 text-white items-center justify-center text-sm font-bold shadow" title="حذف المشروع">✕</button>
+                        <div class="h-52 overflow-hidden bg-slate-200 dark:bg-slate-800">
+                            <img src="https://daimlerbuses-mbngw.scene7.com/is/image/daimlerbusesmbngw/eb60869_1%3A16x9?ts=1795686540802&dpr=off" onerror="this.src='https://placehold.co/600x400/1e293b/ffffff?text=صورة+المشروع'" alt="اشتراكات خطوط النقل الجامعي المنتظم" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500">
+                        </div>
+                        <div class="p-6 flex-1 flex flex-col justify-between space-y-4">
+                            <div>
+                                <span data-editable="true" class="inline-block px-3 py-1 rounded-full bg-brand-soft text-brand text-xs font-bold mb-3">النقل الجامعي</span>
+                                <h3 data-editable="true" class="text-xl font-bold text-slate-900 dark:text-white mb-2">اشتراكات خطوط النقل الجامعي المنتظم</h3>
+                                <p data-editable="true" class="text-slate-600 dark:text-slate-400 text-sm leading-relaxed">اشتراكات شهرية وفصلية لتوصيل طلاب الجامعات ذهاباً وإياباً بسيارات حديثة ومكيفة وبمواعيد ثابتة تغطي مختلف المناطق لضمان الراحة والأمان.</p>
+                            </div>
+                            <a href="#contact" target="_self" class="inline-flex items-center gap-2 text-brand font-bold text-sm hover:underline pt-2">
+                                <span data-editable="true">معاينة التفاصيل</span>
+                                <span>←</span>
+                            </a>
+                        </div>
+                    </article>
+                </div>
+            </div>
+        </section>
+
+        <!-- 6. قسم تواصل معنا -->
+        <section id="contact" class="py-20">
+            <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
+                <div class="text-center mb-12 space-y-3">
+                    <span class="text-brand font-bold text-sm">لنتحدث</span>
+                    <h2 data-editable="true" class="text-3xl sm:text-4xl font-extrabold text-slate-900 dark:text-white">تواصل معنا</h2>
+                    <p data-editable="true" class="text-slate-600 dark:text-slate-400">يسعدنا دائماً استقبال رسائلكم واستفساراتكم حول برامج جديدة أو فرص التعاون.</p>
+                </div>
+
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-8">
+                    <div class="lg:col-span-5 space-y-4">
+                        <div class="p-6 rounded-3xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 space-y-2">
+                            <div class="text-brand font-bold text-sm">البريد الإلكتروني</div>
+                            <div data-editable="true" class="font-bold text-slate-800 dark:text-white">contact@ahmed-portfolio.com</div>
+                        </div>
+                        <div class="p-6 rounded-3xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 space-y-2">
+                            <div class="text-brand font-bold text-sm">رقم الهاتف / واتساب</div>
+                            <div data-editable="true" dir="ltr" class="font-bold text-slate-800 dark:text-white text-right">+20 106 462 5646</div>
+                        </div>
+                        <div class="p-6 rounded-3xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 space-y-2">
+                            <div class="text-brand font-bold text-sm">الموقع</div>
+                            <div data-editable="true" class="font-bold text-slate-800 dark:text-white">الشرقيه - بلبيس - انشاص الرمل</div>
+                        </div>
+                    </div>
+
+                    <div class="lg:col-span-7 p-8 rounded-3xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 shadow-sm">
+                        <div id="contact-alert" class="hidden mb-5 p-4 rounded-2xl bg-emerald-500/10 border border-emerald-500/30 text-emerald-700 dark:text-emerald-300 font-semibold text-sm">
+                            تم إرسال رسالتك بنجاح! شكراً لتواصلك معي.
+                        </div>
+                        <form id="contact-form" class="space-y-4">
+                            <div>
+                                <label class="block text-sm font-bold mb-1.5">الاسم</label>
+                                <input type="text" required placeholder="اكتب اسمك الكريم" class="w-full px-4 py-3 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 focus:outline-none focus:border-brand">
+                            </div>
+                            <div>
+                                <label class="block text-sm font-bold mb-1.5">البريد الإلكتروني</label>
+                                <input type="email" required placeholder="example@domain.com" class="w-full px-4 py-3 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 focus:outline-none focus:border-brand">
+                            </div>
+                            <div>
+                                <label class="block text-sm font-bold mb-1.5">الرسالة</label>
+                                <textarea rows="4" required placeholder="اكتب تفاصيل رسالتك هنا..." class="w-full px-4 py-3 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 focus:outline-none focus:border-brand"></textarea>
+                            </div>
+                            <button type="submit" class="w-full py-3.5 rounded-xl bg-brand text-white font-bold shadow-md hover:opacity-95 transition-all">
+                                إرسال الرسالة
+                            </button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- 7. تذييل الصفحة -->
+    <footer class="py-8 border-t border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-950 text-center">
+        <div class="max-w-7xl mx-auto px-4">
+            <p class="text-sm text-slate-500 dark:text-slate-400">
+                جميع الحقوق محفوظة © <span id="current-year">2026</span> — <span data-editable="true" id="footer-owner">أحمد هاشم</span>
+            </p>
+        </div>
+    </footer>
+
+    <!-- 8. لوحة التحكم العائمة للمدير فقط -->
+    <aside id="live-edit-panel" class="fixed bottom-5 left-5 right-5 sm:left-6 sm:right-auto z-50 sm:w-96 p-5 rounded-3xl bg-white/95 dark:bg-slate-900/95 backdrop-blur-xl border border-slate-200 dark:border-slate-700 shadow-2xl space-y-4">
+        <div class="flex items-center justify-between border-b border-slate-200 dark:border-slate-800 pb-3">
+            <div class="flex items-center gap-2">
+                <span class="w-2.5 h-2.5 rounded-full bg-emerald-500 animate-ping"></span>
+                <h3 class="font-extrabold text-base text-slate-900 dark:text-white">وضع التعديل المباشر نشط</h3>
+            </div>
+            <div class="flex items-center gap-2">
+                <button type="button" onclick="lockAdminSession()" class="text-xs px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 font-bold">قفل</button>
+                <button type="button" id="close-edit-panel" class="text-slate-400 hover:text-slate-600 dark:hover:text-white font-bold">✕</button>
+            </div>
+        </div>
+
+        <p class="text-xs text-slate-500 dark:text-slate-400 leading-relaxed">
+            انقر على أي نص محاط بإطار متقطع لتعديله مباشرة، أو استخدم الأدوات بالأسفل:
+        </p>
+
+        <div class="space-y-2">
+            <label class="block text-xs font-bold text-slate-700 dark:text-slate-300">اللون الرئيسي للموقع:</label>
+            <div class="flex items-center gap-2.5">
+                <button type="button" onclick="changePrimaryColor('#2563eb', '#1d4ed8')" class="w-7 h-7 rounded-full bg-blue-600 ring-2 ring-offset-2 ring-transparent hover:ring-blue-400 transition-all" title="أزرق"></button>
+                <button type="button" onclick="changePrimaryColor('#7c3aed', '#6d28d9')" class="w-7 h-7 rounded-full bg-violet-600 ring-2 ring-offset-2 ring-transparent hover:ring-violet-400 transition-all" title="بنفسجي"></button>
+                <button type="button" onclick="changePrimaryColor('#059669', '#047857')" class="w-7 h-7 rounded-full bg-emerald-600 ring-2 ring-offset-2 ring-transparent hover:ring-emerald-400 transition-all" title="أخضر زمردي"></button>
+                <button type="button" onclick="changePrimaryColor('#e11d48', '#be123c')" class="w-7 h-7 rounded-full bg-rose-600 ring-2 ring-offset-2 ring-transparent hover:ring-rose-400 transition-all" title="أحمر وردي"></button>
+                <button type="button" onclick="changePrimaryColor('#d97706', '#b45309')" class="w-7 h-7 rounded-full bg-amber-600 ring-2 ring-offset-2 ring-transparent hover:ring-amber-400 transition-all" title="ذهبي / برتقالي"></button>
+                <input type="color" id="custom-color-picker" value="#d97706" class="w-8 h-8 rounded-lg cursor-pointer border-0 bg-transparent" title="اختر أي لون مخصص">
+            </div>
+        </div>
+
+        <div class="grid grid-cols-2 gap-2 pt-1">
+            <button type="button" onclick="openModal('image-modal')" class="px-3 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-xs font-bold transition-colors">
+                🖼️ تغيير الصورة
+            </button>
+            <button type="button" onclick="openModal('social-modal')" class="px-3 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-xs font-bold transition-colors">
+                🔗 روابط التواصل
+            </button>
+        </div>
+
+        <div class="space-y-2 pt-2 border-t border-slate-200 dark:border-slate-800">
+            <button type="button" onclick="exportHTMLFile()" class="w-full py-2.5 px-4 rounded-xl bg-brand text-white font-bold text-xs shadow-md hover:opacity-95 transition-all flex items-center justify-center gap-2">
+                <span>⬇️ تصدير كود HTML النهائي (تحميل)</span>
+            </button>
+            <div class="grid grid-cols-2 gap-2">
+                <button type="button" onclick="saveChangesToStorage(true)" class="py-2 px-3 rounded-xl bg-emerald-600 text-white font-bold text-xs hover:bg-emerald-700 transition-colors">
+                    💾 حفظ في المتصفح
+                </button>
+                <button type="button" onclick="resetSiteData()" class="py-2 px-3 rounded-xl bg-rose-500/10 text-rose-600 dark:text-rose-400 font-bold text-xs hover:bg-rose-500/20 transition-colors">
+                    🔄 استعادة الافتراضي
+                </button>
+            </div>
+        </div>
+    </aside>
+
+    <!-- 9. النوافذ المنبثقة -->
+    <div id="image-modal" class="fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-sm flex items-center justify-center p-4 hidden">
+        <div class="bg-white dark:bg-slate-900 rounded-3xl max-w-md w-full p-6 space-y-4 border border-slate-200 dark:border-slate-800 shadow-2xl">
+            <h3 class="text-lg font-extrabold">تغيير الصورة الشخصية</h3>
+            <p class="text-xs text-slate-500">أدخل رابط الصورة المباشر (URL):</p>
+            <input type="url" id="new-image-url" placeholder="https://example.com/my-photo.jpg" class="w-full px-4 py-3 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 text-sm">
+            <div class="flex justify-end gap-2 pt-2">
+                <button type="button" onclick="closeModal('image-modal')" class="px-4 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-sm font-bold">إلغاء</button>
+                <button type="button" onclick="updateProfileImage()" class="px-4 py-2 rounded-xl bg-brand text-white text-sm font-bold">تحديث الصورة</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="social-modal" class="fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-sm flex items-center justify-center p-4 hidden">
+        <div class="bg-white dark:bg-slate-900 rounded-3xl max-w-md w-full p-6 space-y-4 border border-slate-200 dark:border-slate-800 shadow-2xl">
+            <h3 class="text-lg font-extrabold">تعديل روابط التواصل الاجتماعي</h3>
+            <div class="space-y-3">
+                <div>
+                    <label class="block text-xs font-bold mb-1">رابط GitHub</label>
+                    <input type="url" id="input-github" class="w-full px-3 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 text-sm">
+                </div>
+                <div>
+                    <label class="block text-xs font-bold mb-1">رابط LinkedIn</label>
+                    <input type="url" id="input-linkedin" class="w-full px-3 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 text-sm">
+                </div>
+                <div>
+                    <label class="block text-xs font-bold mb-1">رابط Twitter / X</label>
+                    <input type="url" id="input-twitter" class="w-full px-3 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 text-sm">
+                </div>
+            </div>
+            <div class="flex justify-end gap-2 pt-2">
+                <button type="button" onclick="closeModal('social-modal')" class="px-4 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-sm font-bold">إلغاء</button>
+                <button type="button" onclick="updateSocialLinks()" class="px-4 py-2 rounded-xl bg-brand text-white text-sm font-bold">حفظ الروابط</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="skill-modal" class="fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-sm flex items-center justify-center p-4 hidden">
+        <div class="bg-white dark:bg-slate-900 rounded-3xl max-w-md w-full p-6 space-y-4 border border-slate-200 dark:border-slate-800 shadow-2xl">
+            <h3 class="text-lg font-extrabold">إضافة مهارة أو خدمة جديدة</h3>
+            <div class="space-y-3">
+                <input type="text" id="skill-icon" placeholder="أيقونة إيموجي (مثال: ⚡ أو 📱)" value="⚡" class="w-full px-4 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 text-sm">
+                <input type="text" id="skill-title" placeholder="عنوان المهارة أو الخدمة" class="w-full px-4 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 text-sm">
+                <textarea id="skill-desc" rows="3" placeholder="وصف مختصر للمهارة..." class="w-full px-4 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 text-sm"></textarea>
+            </div>
+            <div class="flex justify-end gap-2 pt-2">
+                <button type="button" onclick="closeModal('skill-modal')" class="px-4 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-sm font-bold">إلغاء</button>
+                <button type="button" onclick="addNewSkill()" class="px-4 py-2 rounded-xl bg-brand text-white text-sm font-bold">إضافة</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="project-modal" class="fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-sm flex items-center justify-center p-4 hidden">
+        <div class="bg-white dark:bg-slate-900 rounded-3xl max-w-md w-full p-6 space-y-4 border border-slate-200 dark:border-slate-800 shadow-2xl">
+            <h3 class="text-lg font-extrabold">إضافة مشروع جديد لمعرض الأعمال</h3>
+            <div class="space-y-3">
+                <input type="text" id="proj-category" placeholder="التصنيف (مثال: السياحة الدينية)" class="w-full px-4 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 text-sm">
+                <input type="text" id="proj-title" placeholder="اسم المشروع" class="w-full px-4 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 text-sm">
+                <input type="url" id="proj-img" placeholder="رابط صورة المشروع (اختياري)" class="w-full px-4 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 text-sm">
+                <input type="url" id="proj-link" placeholder="رابط المشروع (اختياري)" class="w-full px-4 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 text-sm">
+                <textarea id="proj-desc" rows="3" placeholder="نبذة عن المشروع..." class="w-full px-4 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 text-sm"></textarea>
+            </div>
+            <div class="flex justify-end gap-2 pt-2">
+                <button type="button" onclick="closeModal('project-modal')" class="px-4 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-sm font-bold">إلغاء</button>
+                <button type="button" onclick="addNewProject()" class="px-4 py-2 rounded-xl bg-brand text-white text-sm font-bold">إضافة المشروع</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- إشعار عائم -->
+    <div id="toast-msg" class="hidden fixed top-24 left-1/2 -translate-x-1/2 z-50 px-5 py-3 rounded-2xl bg-slate-900 dark:bg-white text-white dark:text-slate-900 font-bold text-sm shadow-xl transition-all"></div>
+
+    <!-- 10. الأكواد البرمجية -->
+    <script>
+        // غيّر كلمة السر الخاصة بيك من هنا:
+        const ADMIN_PASSCODE = 'Rifai2026';
+
+        const STORAGE_KEY = 'personal_portfolio_saved_html_v1';
+        const COLOR_STORAGE_KEY = 'personal_portfolio_primary_color_v1';
+        const ADMIN_SESSION_KEY = 'rifai_admin_unlocked_v1';
+
+        let isAdminUnlocked = false;
+        let isEditMode = false;
+        let secretClickCount = 0;
+        let secretClickTimer = null;
+
+        function showToast(message) {
+            const toast = document.getElementById('toast-msg');
+            toast.textContent = message;
+            toast.classList.remove('hidden');
+            clearTimeout(toast._hideTimer);
+            toast._hideTimer = setTimeout(() => {
+                toast.classList.add('hidden');
+            }, 3000);
+        }
+
+        function promptAdminUnlock() {
+            const entered = prompt('أدخل كلمة السر الخاصة بالمدير لفتح أدوات التعديل:');
+            if (entered === null) return;
+
+            if (entered === ADMIN_PASSCODE) {
+                isAdminUnlocked = true;
+                sessionStorage.setItem(ADMIN_SESSION_KEY, '1');
+                document.body.classList.add('admin-authenticated');
+                toggleEditMode(true);
+            } else {
+                showToast('كلمة السر غير صحيحة');
+            }
+        }
+
+        function lockAdminSession() {
+            if (isEditMode) toggleEditMode(false);
+            isAdminUnlocked = false;
+            sessionStorage.removeItem(ADMIN_SESSION_KEY);
+            document.body.classList.remove('admin-authenticated');
+            showToast('تم قفل وضع الإدارة');
+        }
+
+        function hexToRgba(hex, alpha) {
+            const r = parseInt(hex.slice(1, 3), 16);
+            const g = parseInt(hex.slice(3, 5), 16);
+            const b = parseInt(hex.slice(5, 7), 16);
+            return `rgba(${r}, ${g}, ${b}, ${alpha})`;
+        }
+
+        function changePrimaryColor(color, hoverColor = null) {
+            if (!isAdminUnlocked) return;
+            const root = document.documentElement;
+            root.style.setProperty('--primary-color', color);
+            root.style.setProperty('--primary-hover', hoverColor || color);
+            root.style.setProperty('--primary-light', hexToRgba(color, 0.12));
+
+            document.getElementById('custom-color-picker').value = color;
+            localStorage.setItem(COLOR_STORAGE_KEY, JSON.stringify({ color, hoverColor: hoverColor || color }));
+        }
+
+        function toggleEditMode(forceState = null) {
+            if (!isAdminUnlocked) {
+                isEditMode = false;
+                document.body.classList.remove('edit-mode-active');
+                return;
+            }
+
+            isEditMode = forceState !== null ? forceState : !isEditMode;
+            const body = document.body;
+            const editBtnText = document.getElementById('edit-btn-text');
+            const editableElements = document.querySelectorAll('[data-editable="true"]');
+
+            if (isEditMode) {
+                body.classList.add('edit-mode-active');
+                editBtnText.textContent = 'إنهاء التعديل';
+                editableElements.forEach(el => {
+                    el.setAttribute('contenteditable', 'true');
+                });
+                showToast('وضع التعديل المباشر مفعل: انقر على أي نص لتعديله');
+            } else {
+                body.classList.remove('edit-mode-active');
+                editBtnText.textContent = 'تعديل الموقع';
+                editableElements.forEach(el => {
+                    el.removeAttribute('contenteditable');
+                });
+                saveChangesToStorage(false);
+            }
+        }
+
+        function saveChangesToStorage(notify = true) {
+            if (!isAdminUnlocked) return;
+            const editableElements = document.querySelectorAll('[data-editable="true"]');
+            editableElements.forEach(el => el.removeAttribute('contenteditable'));
+
+            const contentHTML = document.getElementById('editable-site-content').innerHTML;
+            const headerBrandName = document.getElementById('brand-name').innerHTML;
+            const headerBrandLetter = document.getElementById('brand-letter').innerHTML;
+            const footerOwner = document.getElementById('footer-owner').innerHTML;
+
+            localStorage.setItem(STORAGE_KEY, JSON.stringify({
+                contentHTML,
+                headerBrandName,
+                headerBrandLetter,
+                footerOwner
+            }));
+
+            if (isEditMode) {
+                editableElements.forEach(el => el.setAttribute('contenteditable', 'true'));
+            }
+
+            if (notify) {
+                showToast('تم حفظ جميع تعديلاتك في المتصفح بنجاح!');
+            }
+        }
+
+        function loadSavedData() {
+            const savedColor = localStorage.getItem(COLOR_STORAGE_KEY);
+            if (savedColor) {
+                const { color, hoverColor } = JSON.parse(savedColor);
+                const root = document.documentElement;
+                root.style.setProperty('--primary-color', color);
+                root.style.setProperty('--primary-hover', hoverColor || color);
+                root.style.setProperty('--primary-light', hexToRgba(color, 0.12));
+                document.getElementById('custom-color-picker').value = color;
+            }
+
+            const savedData = localStorage.getItem(STORAGE_KEY);
+            if (savedData) {
+                const parsed = JSON.parse(savedData);
+                document.getElementById('editable-site-content').innerHTML = parsed.contentHTML;
+                document.getElementById('brand-name').innerHTML = parsed.headerBrandName;
+                document.getElementById('brand-letter').innerHTML = parsed.headerBrandLetter;
+                document.getElementById('footer-owner').innerHTML = parsed.footerOwner;
+            }
+
+            // ضمان إزالة أي contenteditable عند فتح الصفحة للزوار
+            document.querySelectorAll('[data-editable="true"]').forEach(el => {
+                el.removeAttribute('contenteditable');
+            });
+        }
+
+        function resetSiteData() {
+            if (!isAdminUnlocked) return;
+            localStorage.removeItem(STORAGE_KEY);
+            localStorage.removeItem(COLOR_STORAGE_KEY);
+            location.reload();
+        }
+
+        function openModal(id) {
+            if (!isAdminUnlocked) return;
+            if (id === 'social-modal') {
+                document.getElementById('input-github').value = document.getElementById('social-github').href;
+                document.getElementById('input-linkedin').value = document.getElementById('social-linkedin').href;
+                document.getElementById('input-twitter').value = document.getElementById('social-twitter').href;
+            }
+            if (id === 'image-modal') {
+                document.getElementById('new-image-url').value = document.getElementById('profile-image').src;
+            }
+            document.getElementById(id).classList.remove('hidden');
+        }
+
+        function closeModal(id) {
+            document.getElementById(id).classList.add('hidden');
+        }
+
+        function updateProfileImage() {
+            if (!isAdminUnlocked) return;
+            const url = document.getElementById('new-image-url').value.trim();
+            if (url) {
+                document.getElementById('profile-image').src = url;
+                saveChangesToStorage(true);
+            }
+            closeModal('image-modal');
+        }
+
+        function updateSocialLinks() {
+            if (!isAdminUnlocked) return;
+            const gh = document.getElementById('input-github').value.trim();
+            const li = document.getElementById('input-linkedin').value.trim();
+            const tw = document.getElementById('input-twitter').value.trim();
+
+            if (gh) document.getElementById('social-github').href = gh;
+            if (li) document.getElementById('social-linkedin').href = li;
+            if (tw) document.getElementById('social-twitter').href = tw;
+
+            saveChangesToStorage(true);
+            closeModal('social-modal');
+        }
+
+        function addNewSkill() {
+            if (!isAdminUnlocked) return;
+            const icon = document.getElementById('skill-icon').value.trim() || '✨';
+            const title = document.getElementById('skill-title').value.trim();
+            const desc = document.getElementById('skill-desc').value.trim();
+
+            if (!title) return;
+
+            const grid = document.getElementById('skills-grid');
+            const card = document.createElement('div');
+            card.className = 'skill-card relative p-7 rounded-3xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 shadow-sm hover:shadow-lg transition-all';
+            card.innerHTML = `
+                <button type="button" onclick="removeItem(this)" class="edit-only absolute top-4 left-4 w-8 h-8 rounded-lg bg-rose-500 text-white items-center justify-center text-sm font-bold" title="حذف">✕</button>
+                <div class="w-12 h-12 rounded-2xl bg-brand-soft text-brand flex items-center justify-center font-extrabold text-xl mb-5">${icon}</div>
+                <h3 data-editable="true" contenteditable="${isEditMode}" class="text-xl font-bold text-slate-900 dark:text-white mb-2">${title}</h3>
+                <p data-editable="true" contenteditable="${isEditMode}" class="text-slate-600 dark:text-slate-400 text-sm leading-relaxed">${desc || 'وصف المهارة أو الخدمة المقدمة.'}</p>
+            `;
+            grid.appendChild(card);
+
+            document.getElementById('skill-title').value = '';
+            document.getElementById('skill-desc').value = '';
+            closeModal('skill-modal');
+            saveChangesToStorage(true);
+        }
+
+        function addNewProject() {
+            if (!isAdminUnlocked) return;
+            const category = document.getElementById('proj-category').value.trim() || 'مشروع جديد';
+            const title = document.getElementById('proj-title').value.trim();
+            const img = document.getElementById('proj-img').value.trim() || 'https://placehold.co/600x400/1e293b/ffffff?text=مشروع+جديد';
+            const link = document.getElementById('proj-link').value.trim() || '#contact';
+            const desc = document.getElementById('proj-desc').value.trim();
+
+            if (!title) return;
+
+            const grid = document.getElementById('projects-grid');
+            const article = document.createElement('article');
+            article.className = 'project-card relative group rounded-3xl overflow-hidden bg-slate-50 dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 shadow-sm hover:shadow-xl transition-all flex flex-col';
+            article.innerHTML = `
+                <button type="button" onclick="removeItem(this)" class="edit-only absolute top-3 left-3 z-10 w-8 h-8 rounded-lg bg-rose-500 text-white items-center justify-center text-sm font-bold shadow" title="حذف المشروع">✕</button>
+                <div class="h-52 overflow-hidden bg-slate-200 dark:bg-slate-800">
+                    <img src="${img}" onerror="this.src='https://placehold.co/600x400/1e293b/ffffff?text=صورة+المشروع'" alt="${title}" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500">
+                </div>
+                <div class="p-6 flex-1 flex flex-col justify-between space-y-4">
+                    <div>
+                        <span data-editable="true" contenteditable="${isEditMode}" class="inline-block px-3 py-1 rounded-full bg-brand-soft text-brand text-xs font-bold mb-3">${category}</span>
+                        <h3 data-editable="true" contenteditable="${isEditMode}" class="text-xl font-bold text-slate-900 dark:text-white mb-2">${title}</h3>
+                        <p data-editable="true" contenteditable="${isEditMode}" class="text-slate-600 dark:text-slate-400 text-sm leading-relaxed">${desc || 'وصف تفصيلي للمشروع والتقنيات المستخدمة فيه.'}</p>
+                    </div>
+                    <a href="${link}" target="${link.startsWith('http') ? '_blank' : '_self'}" class="inline-flex items-center gap-2 text-brand font-bold text-sm hover:underline pt-2">
+                        <span data-editable="true" contenteditable="${isEditMode}">معاينة التفاصيل</span>
+                        <span>←</span>
+                    </a>
+                </div>
+            `;
+            grid.appendChild(article);
+
+            document.getElementById('proj-title').value = '';
+            document.getElementById('proj-img').value = '';
+            document.getElementById('proj-link').value = '';
+            document.getElementById('proj-desc').value = '';
+            closeModal('project-modal');
+            saveChangesToStorage(true);
+        }
+
+        function removeItem(btn) {
+            if (!isAdminUnlocked) return;
+            const card = btn.closest('.skill-card, .project-card');
+            if (card) {
+                card.remove();
+                saveChangesToStorage(true);
+            }
+        }
+
+        function exportHTMLFile() {
+            if (!isAdminUnlocked) return;
+            const wasEditing = isEditMode;
+            if (wasEditing) toggleEditMode(false);
+
+            const docClone = document.documentElement.cloneNode(true);
+            docClone.querySelector('body').classList.remove('admin-authenticated', 'edit-mode-active');
+            docClone.querySelectorAll('[data-editable="true"]').forEach(el => el.removeAttribute('contenteditable'));
+
+            const primaryColor = getComputedStyle(document.documentElement).getPropertyValue('--primary-color').trim();
+            const primaryHover = getComputedStyle(document.documentElement).getPropertyValue('--primary-hover').trim();
+            const primaryLight = getComputedStyle(document.documentElement).getPropertyValue('--primary-light').trim();
+
+            const styleTag = docClone.querySelector('#custom-theme-styles');
+            if (styleTag) {
+                styleTag.innerHTML = styleTag.innerHTML
+                    .replace(/--primary-color:\s*[^;]+;/, `--primary-color: ${primaryColor};`)
+                    .replace(/--primary-hover:\s*[^;]+;/, `--primary-hover: ${primaryHover};`)
+                    .replace(/--primary-light:\s*[^;]+;/, `--primary-light: ${primaryLight};`);
+            }
+
+            const brandName = document.getElementById('brand-name').textContent.trim();
+            const titleTag = docClone.querySelector('title');
+            if (titleTag && brandName) {
+                titleTag.textContent = `${brandName} | الموقع الشخصي`;
+            }
+
+            const finalHTML = '<!DOCTYPE html>\n' + docClone.outerHTML;
+            const blob = new Blob([finalHTML], { type: 'text/html;charset=utf-8' });
+            const url = URL.createObjectURL(blob);
+
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = 'my-portfolio.html';
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+
+            if (wasEditing) toggleEditMode(true);
+            showToast('تم تحميل ملف my-portfolio.html بنجاح!');
+        }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            loadSavedData();
+
+            if (sessionStorage.getItem(ADMIN_SESSION_KEY) === '1') {
+                isAdminUnlocked = true;
+                document.body.classList.add('admin-authenticated');
+            }
+
+            // فتح نافذة كلمة السر عند الضغط 5 مرات على الشعار/الاسم
+            const trigger = document.getElementById('admin-secret-trigger');
+            trigger.addEventListener('click', () => {
+                if (isAdminUnlocked) return;
+                secretClickCount += 1;
+                clearTimeout(secretClickTimer);
+                secretClickTimer = setTimeout(() => {
+                    secretClickCount = 0;
+                }, 1800);
+
+                if (secretClickCount >= 5) {
+                    secretClickCount = 0;
+                    promptAdminUnlock();
+                }
+            });
+
+            // اختصار لوحة المفاتيح Ctrl + Shift + E لفتح نافذة كلمة السر
+            document.addEventListener('keydown', (e) => {
+                if ((e.ctrlKey || e.metaKey) && e.shiftKey && e.key.toLowerCase() === 'e') {
+                    e.preventDefault();
+                    if (!isAdminUnlocked) {
+                        promptAdminUnlock();
+                    } else {
+                        toggleEditMode();
+                    }
+                }
+            });
+
+            document.getElementById('current-year').textContent = new Date().getFullYear();
+
+            const themeToggle = document.getElementById('theme-toggle');
+            const htmlEl = document.documentElement;
+            if (localStorage.getItem('theme') === 'dark' || (!localStorage.getItem('theme') && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
+                htmlEl.classList.add('dark');
+            }
+            themeToggle.addEventListener('click', () => {
+                htmlEl.classList.toggle('dark');
+                localStorage.setItem('theme', htmlEl.classList.contains('dark') ? 'dark' : 'light');
+            });
+
+            document.getElementById('toggle-edit-btn').addEventListener('click', () => toggleEditMode());
+            document.getElementById('close-edit-panel').addEventListener('click', () => toggleEditMode(false));
+
+            document.getElementById('custom-color-picker').addEventListener('input', (e) => {
+                changePrimaryColor(e.target.value);
+            });
+
+            const mobileBtn = document.getElementById('mobile-menu-btn');
+            const mobileMenu = document.getElementById('mobile-menu');
+            mobileBtn.addEventListener('click', () => mobileMenu.classList.toggle('hidden'));
+            mobileMenu.querySelectorAll('a').forEach(link => {
+                link.addEventListener('click', () => mobileMenu.classList.add('hidden'));
+            });
+
+            document.getElementById('contact-form').addEventListener('submit', (e) => {
+                e.preventDefault();
+                document.getElementById('contact-alert').classList.remove('hidden');
+                e.target.reset();
+            });
+        });
+    </script>
+</body>
+</html>
