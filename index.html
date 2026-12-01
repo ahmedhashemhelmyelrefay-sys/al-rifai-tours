@@ -1668,11 +1668,7 @@ url:e,reason:"blocked_domain_not_allowlisted"},b.parentOrigin);throw new DOMExce
                 changePrimaryColor(e.target.value);
             });
 
-            // حفظ تلقائي عند الكتابة في وضع التعديل
-            document.addEventListener('input', (e) => {
-                if (isEditMode && e.target.hasAttribute('data-editable')) {
-                    saveChangesToStorage(false);
-                }
+    
             });
 
             // القائمة المنسدلة للموبايل
